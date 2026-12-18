@@ -1,35 +1,31 @@
-# TL-001 Matter bench firmware
+# Tech 49 Lab TL-001 Touch Light V1.3.1 Matter
 
-This standalone sketch targets the ESP32-C3 Super Mini wiring used by TL-001.
-GPIO21 is the active-low touch input. GPIO4 drives 8-bit PWM at 1 kHz.
-A short touch toggles the light. Holding for one second starts dimming.
-The light starts off at boot. Local touch is available without pairing.
-This prototype includes touch and Matter controls. The universal firmware
-provides the AP, web interface, MQTT, and Home Assistant integration.
+This update brings Matter over Wi-Fi into the Touch Light firmware for the ESP32-C3. Alexa voice and app control share the same light state as the touch pad, local web interface, and optional Home Assistant MQTT. Short touch toggles the light, and holding the pad dims it. Touch control is available without Wi-Fi or Alexa.
 
-## Build and flash one bench unit
+## What changed in V1.3.1
 
-1. Open TL001-Matter.ino in Arduino IDE with Espressif's esp32 board package 3.3.7.
-2. Select ESP32C3 Dev Module. Enable USB CDC On Boot because GPIO21 is also
-   the default UART TX on the chip. Verify the module's flash capacity.
-3. For a 4 MB module, select Huge APP (3 MB No OTA/1 MB SPIFFS).
-4. Click Verify. On a freshly built or expendable bench board, enable Erase All
-   Flash Before Sketch Upload for the first upload. This erases saved settings.
-5. Open Serial Monitor at 115200. The sketch prints its Matter setup code
-   periodically while unpaired. Use the Alexa app's Matter device setup with
-   a compatible Echo and 2.4 GHz Wi-Fi. Commission one prototype at a time.
+- Added a Matter dimmable light for on/off and brightness control. Touch dimming reports the final brightness to Matter when you release the pad.
+- Fixed the brief low-brightness flash on Alexa commands. Matter can send power and brightness changes separately. The firmware waits for those updates to settle and applies the resulting state together.
+- Added `[MATTER / ALEXA]` serial entries showing the applied on/off state and brightness alongside the existing web and Home Assistant logs.
+- Updated the web and Engineering pages to report the active Wi-Fi connection and IPv4 address. Engineering also shows the board MAC address, Matter pairing status, and manual pairing code.
+- Kept the local web interface and optional MQTT discovery and control. In Matter mode they use the home Wi-Fi connection set up during commissioning. The legacy web setup mode remains available for installations without Alexa.
 
-## Bench checks
+## Build and upload
 
-- Before pairing, verify short-touch toggle and hold-to-dim.
-- After pairing, test Alexa on/off and 25%, 50%, and 100% brightness.
-- Toggle and dim by touch and check the Alexa app after releasing the pad.
-- Power cycle and verify Alexa reconnects. Check that touch works with Wi-Fi off.
-- To clear pairing, hold the touch pad while powering up a commissioned unit,
-  then release it. Remove the old entry in the Alexa app before pairing again.
+The integrated sketch is `Touch_Light_V1_3_1.ino`. This repository folder also contains the standalone bench sketch `TL001_V131_Matter.ino`. Both define `setup()` and `loop()`, and Arduino builds all `.ino` files in a sketch folder. For the integrated build, copy the folder locally, name it `Touch_Light_V1_3_1`, and move the standalone `TL001_V131_Matter.ino` outside that folder. Open `Touch_Light_V1_3_1.ino` in Arduino IDE.
 
-This sketch uses the Arduino core's development commissioning credentials.
-Alexa acceptance of those credentials must be verified on the bench.
-Customer deployment requires appropriate Matter attestation and unique
-per-device commissioning credentials. No ESP32-C3 target build or hardware
-commissioning was performed for this handoff.
+- Select **ESP32C3 Dev Module**, **USB CDC On Boot → Enabled**, and **Huge APP (3 MB No OTA/1 MB SPIFFS)** for the 4 MB module. Install **PubSubClient** if needed.
+- Rev 1H uses GPIO21 for touch and GPIO4 for PWM.
+- Keep **Erase All Flash Before Sketch Upload** disabled when updating a paired board to retain its saved settings.
+- Open Serial Monitor at **115200 baud** with **New Line** selected. Send `matter` to enable Matter setup and reboot, `web` to return to legacy Wi-Fi setup, or `ip` to print the board's current LAN address. The `matter-reset` command clears Matter pairing. The `heap` command reports current and minimum free heap.
+- Open the reported LAN address from a browser on the same network. Use **Engineering → Configure MQTT** to enter the broker settings and credentials if you use Home Assistant. Use the pairing code shown by your own unit when commissioning with Alexa.
+
+## Bench verification
+
+On the Rev 1H test board, the integrated firmware was uploaded and exercised with the touch pad, web interface, Alexa, and Home Assistant MQTT. Alexa voice control worked after a restart. The MQTT broker connected and the firmware published Home Assistant discovery after the broker credentials were entered. Engineering displayed the live IP address, MAC address, and pairing status.
+
+After the brightness transition fix, repeated Alexa on/off commands logged the same saved brightness of 23/255 and the earlier brief dip to 5 was gone. Espressif's `Cluster cannot be NULL` message still appeared during some successful commands. The log does not identify the cluster involved.
+
+This build uses development Matter credentials. Customer deployment requires appropriate Matter attestation and unique per-device commissioning credentials.
+
+See [V1.3.1 release notes](RELEASE_NOTES_V1.3.1.md) and [upload instructions](UPLOAD_INSTRUCTIONS.md) for the original integration notes.
