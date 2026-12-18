@@ -1,4 +1,4 @@
-/*
+/*TOUCH
   Touch Light Project 
   Seeed XIAO ESP32-C3 on Rev1H board (GPIO21 touch, GPIO4 PWM)
   Seeed XIAP ESP32-S3 on Rev1H board (GPIO43 touch, GPIO3 PWM)
@@ -278,8 +278,9 @@ Serial.println(FIRMWARE_VERSION);
 
 Serial.println("Controller    : " + String(ESP.getChipModel()));
 
-Serial.print("Touch GPIO     : ");
-Serial.println(TOUCH_PIN);
+Serial.printf("Touch input GPIO : %d\n", static_cast<int>(TOUCH_PIN));
+//Serial.print("Touch GPIO     : ");
+//Serial.println(TOUCH_PIN);
 
 Serial.print("PWM GPIO       : ");
 Serial.println(LED_PWM_PIN);

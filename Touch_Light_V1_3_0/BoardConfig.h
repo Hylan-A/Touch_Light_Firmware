@@ -32,5 +32,5 @@ constexpr bool STATUS_LED_PRESENT = false; // Seeed XIAO C3 lacks user heartbeat
 //constexpr bool STATUS_LED_PRESENT = false; // Seeed XIAO C3 lacks user heartbeat LED
 
 // IQS228B touch sensor active LOW, confirmed by Touch Light 0008 bench testing.
-constexpr uint8_t TOUCH_INPUT_MODE = INPUT_PULLDOWN;
+constexpr uint8_t TOUCH_INPUT_MODE = INPUT_PULLUP;
 
